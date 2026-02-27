@@ -1,0 +1,1259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Your Musical Brain — A Storytelling Journey</title>
+  <meta name="description" content="An interactive storytelling site about music perception & cognition: sound, rhythm, emotion, language, and memory." />
+  <style>
+    :root{
+      --bg:#0b1020;
+      --panel:#111a33;
+      --card:#141f3f;
+      --text:#e8ecff;
+      --muted:#b9c1ff;
+      --accent:#7aa7ff;
+      --accent2:#86f0d4;
+      --danger:#ff6b8a;
+      --border: rgba(255,255,255,.12);
+      --shadow: 0 18px 50px rgba(0,0,0,.45);
+      --radius: 18px;
+      --radius2: 28px;
+      --max: 1050px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background:
+        radial-gradient(900px 500px at 20% 0%, rgba(122,167,255,.22), transparent 60%),
+        radial-gradient(900px 500px at 85% 15%, rgba(134,240,212,.18), transparent 60%),
+        radial-gradient(900px 650px at 50% 110%, rgba(255,107,138,.12), transparent 55%),
+        var(--bg);
+      line-height:1.55;
+    }
+    a{color:var(--accent); text-decoration:none}
+    a:hover{text-decoration:underline}
+    .wrap{max-width:var(--max); margin:0 auto; padding:24px}
+    .topbar{
+      position:sticky; top:0; z-index:50;
+      backdrop-filter: blur(10px);
+      background: rgba(11,16,32,.65);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar .wrap{display:flex; align-items:center; gap:14px; justify-content:space-between}
+    .brand{display:flex; align-items:center; gap:10px}
+    .logo{
+      width:34px; height:34px; border-radius:12px;
+      background: linear-gradient(135deg, rgba(122,167,255,.95), rgba(134,240,212,.9));
+      box-shadow: 0 8px 30px rgba(122,167,255,.25);
+    }
+    .brand h1{font-size:14px; margin:0; letter-spacing:.3px}
+    .brand small{display:block; color:var(--muted); font-weight:500}
+    .nav{
+      display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 10px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--border);
+      border-radius:999px;
+      font-size:12px;
+      color:var(--text);
+      cursor:pointer;
+      user-select:none;
+    }
+    .pill:hover{background: rgba(255,255,255,.09)}
+    .pill[aria-pressed="true"]{
+      border-color: rgba(122,167,255,.55);
+      box-shadow: 0 0 0 3px rgba(122,167,255,.14) inset;
+    }
+
+    /* Hero */
+    .hero{
+      padding: 34px 0 22px;
+    }
+    .heroGrid{
+      display:grid;
+      grid-template-columns: 1.2fr .9fr;
+      gap: 22px;
+      align-items:stretch;
+    }
+    @media (max-width: 920px){
+      .heroGrid{grid-template-columns:1fr; }
+    }
+    .headline{
+      background: rgba(255,255,255,.04);
+      border:1px solid var(--border);
+      border-radius: var(--radius2);
+      padding: 26px;
+      box-shadow: var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+    .headline::after{
+      content:"";
+      position:absolute; inset:-120px -120px auto auto;
+      width:240px; height:240px;
+      background: radial-gradient(circle at 30% 30%, rgba(122,167,255,.35), transparent 60%);
+      transform: rotate(18deg);
+      pointer-events:none;
+    }
+    .kicker{
+      display:inline-flex; gap:10px; align-items:center;
+      font-size:12px;
+      color:var(--muted);
+      letter-spacing:.35px;
+      text-transform:uppercase;
+    }
+    .dot{
+      width:8px; height:8px; border-radius:999px; background: var(--accent2);
+      box-shadow: 0 0 0 4px rgba(134,240,212,.12);
+    }
+    .headline h2{
+      margin: 10px 0 10px;
+      font-size: 34px;
+      line-height:1.12;
+      letter-spacing:-.6px;
+    }
+    .headline p{margin:0 0 16px; color: rgba(232,236,255,.92)}
+    .ctaRow{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .btn{
+      border:none;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight:650;
+      cursor:pointer;
+      background: linear-gradient(135deg, rgba(122,167,255,.95), rgba(134,240,212,.85));
+      color:#08102a;
+      box-shadow: 0 14px 40px rgba(122,167,255,.18);
+    }
+    .btn:hover{filter: brightness(1.02)}
+    .btn.secondary{
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      border: 1px solid var(--border);
+      box-shadow:none;
+      font-weight:600;
+    }
+    .btn.secondary:hover{background: rgba(255,255,255,.09)}
+
+    /* Brain card */
+    .brainCard{
+      background: rgba(255,255,255,.04);
+      border:1px solid var(--border);
+      border-radius: var(--radius2);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+    .brainCard header{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+      margin-bottom: 10px;
+    }
+    .brainCard h3{margin:0; font-size:14px}
+    .brainCard header p{margin:2px 0 0; color:var(--muted); font-size:12px}
+    .legend{
+      display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;
+    }
+    .chip{
+      font-size:11px; color: rgba(232,236,255,.92);
+      padding: 6px 8px;
+      border-radius:999px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--border);
+      white-space:nowrap;
+    }
+    .brainSvgWrap{position:relative; margin-top: 10px}
+    svg{width:100%; height:auto; display:block}
+    .hotspot{
+      cursor:pointer;
+      transition: transform .12s ease, filter .12s ease, opacity .12s ease;
+      transform-origin:center;
+      opacity:.95;
+    }
+    .hotspot:hover{
+      transform: scale(1.03);
+      filter: drop-shadow(0 10px 22px rgba(122,167,255,.22));
+      opacity:1;
+    }
+    .hotspot.active{
+      filter: drop-shadow(0 16px 30px rgba(134,240,212,.25));
+      opacity:1;
+    }
+    .tooltip{
+      position:absolute;
+      pointer-events:none;
+      background: rgba(10,14,28,.92);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 14px;
+      padding: 10px 12px;
+      max-width: 280px;
+      box-shadow: 0 18px 50px rgba(0,0,0,.45);
+      transform: translate(-50%, calc(-100% - 10px));
+      opacity:0;
+      transition: opacity .12s ease;
+      font-size: 12px;
+    }
+    .tooltip strong{display:block; font-size:12px; margin-bottom:4px}
+    .tooltip .tiny{color:var(--muted); font-size:11px}
+
+    /* Story sections */
+    .section{
+      margin: 22px 0;
+      background: rgba(255,255,255,.04);
+      border:1px solid var(--border);
+      border-radius: var(--radius2);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .sectionInner{
+      padding: 22px 22px 20px;
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 18px;
+      align-items:start;
+    }
+    @media (max-width: 920px){
+      .sectionInner{grid-template-columns:1fr}
+    }
+    .section h4{
+      margin:0 0 8px;
+      font-size: 18px;
+      letter-spacing:-.2px;
+    }
+    .badgeRow{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom: 10px}
+    .badge{
+      font-size:11px; color: rgba(232,236,255,.92);
+      padding: 6px 10px;
+      border-radius:999px;
+      background: rgba(122,167,255,.12);
+      border:1px solid rgba(122,167,255,.22);
+    }
+    .badge.alt{
+      background: rgba(134,240,212,.10);
+      border-color: rgba(134,240,212,.22);
+    }
+    .story{
+      color: rgba(232,236,255,.92);
+      margin: 0 0 12px;
+    }
+    .callout{
+      border-left: 3px solid rgba(122,167,255,.65);
+      padding: 10px 12px;
+      background: rgba(255,255,255,.04);
+      border-radius: 14px;
+      color: rgba(232,236,255,.92);
+      margin: 12px 0;
+      font-size: 13px;
+    }
+    .miniGrid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    @media (max-width: 540px){
+      .miniGrid{grid-template-columns:1fr}
+    }
+    .card{
+      background: rgba(255,255,255,.05);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .card h5{margin:0 0 8px; font-size: 13px}
+    .muted{color: var(--muted); font-size: 12px}
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+
+    /* Audio */
+    .audioRow{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:8px}
+    .toneBtn{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 10px;
+      cursor:pointer;
+      font-weight:650;
+      font-size:12px;
+    }
+    .toneBtn:hover{background: rgba(255,255,255,.09)}
+    .toneBtn.stop{
+      border-color: rgba(255,107,138,.4);
+      background: rgba(255,107,138,.10);
+    }
+
+    /* Footer */
+    footer{
+      margin: 26px 0 40px;
+      padding: 18px 0 0;
+      color: rgba(232,236,255,.7);
+      font-size: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .footGrid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:16px;
+      align-items:start;
+    }
+    @media (max-width: 920px){
+      .footGrid{grid-template-columns:1fr}
+    }
+
+    /* Modal */
+    .modalBack{
+      position:fixed; inset:0; z-index:80;
+      background: rgba(0,0,0,.55);
+      display:none;
+      align-items:center; justify-content:center;
+      padding: 20px;
+    }
+    .modal{
+      width:min(920px, 100%);
+      background: rgba(12,16,34,.96);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 22px;
+      box-shadow: 0 30px 90px rgba(0,0,0,.6);
+      overflow:hidden;
+    }
+    .modalHeader{
+      display:flex; justify-content:space-between; align-items:flex-start; gap:12px;
+      padding: 16px 16px 10px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+    }
+    .modalHeader h3{margin:0; font-size:14px}
+    .close{
+      border:none; background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 12px;
+      cursor:pointer;
+      border:1px solid rgba(255,255,255,.12);
+    }
+    .close:hover{background: rgba(255,255,255,.09)}
+    .modalBody{padding: 14px 16px 16px}
+    iframe{
+      width:100%;
+      aspect-ratio: 16/9;
+      border:0;
+      border-radius: 16px;
+      background:#000;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="topbar">
+    <div class="wrap">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Your Musical Brain</h1>
+          <small>MUS410 • a storytelling + neuroscience journey</small>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Site controls">
+        <button class="pill" id="toggleAmbient" aria-pressed="false" title="Toggle gentle ambient audio">
+          🎧 Ambient
+        </button>
+        <button class="pill" id="openGuide" title="How to use this site">
+          🧭 Guide
+        </button>
+        <a class="pill" href="#worksCited" title="Jump to studies">📚 Studies</a>
+      </nav>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <section class="hero" id="top">
+      <div class="heroGrid">
+        <div class="headline">
+          <div class="kicker"><span class="dot"></span> a story you can click through</div>
+          <h2>Follow one day — and watch music light up your brain.</h2>
+          <p>
+            This site is built like a narrative. Each chapter is a moment in a day where music changes what you feel,
+            remember, and understand. Hover the brain. Click a region. Then scroll the story.
+          </p>
+          <div class="ctaRow">
+            <button class="btn" id="startJourney">Start the journey</button>
+            <button class="btn secondary" id="randomChapter">Surprise me</button>
+          </div>
+        </div>
+
+        <aside class="brainCard" aria-label="Interactive brain map">
+          <header>
+            <div>
+              <h3>Interactive Brain Map</h3>
+              <p>Hover for quick facts • click to jump to a chapter</p>
+            </div>
+            <div class="legend" aria-hidden="true">
+              <span class="chip">👂 Sound</span>
+              <span class="chip">🥁 Rhythm</span>
+              <span class="chip">❤️ Emotion</span>
+              <span class="chip">🗣️ Language</span>
+              <span class="chip">🧠 Memory</span>
+            </div>
+          </header>
+
+          <div class="brainSvgWrap" id="brainWrap">
+            <!-- Tooltip -->
+            <div class="tooltip" id="tip" role="tooltip">
+              <strong id="tipTitle">Title</strong>
+              <div id="tipText">Text</div>
+              <div class="tiny" id="tipHint">Click to jump</div>
+            </div>
+
+            <!-- Simple stylized brain illustration (SVG) with hotspots -->
+            <svg viewBox="0 0 520 340" role="img" aria-label="Stylized brain with clickable regions">
+              <!-- Brain base -->
+              <defs>
+                <linearGradient id="brainGrad" x1="0" x2="1">
+                  <stop offset="0" stop-color="rgba(122,167,255,.18)"/>
+                  <stop offset="1" stop-color="rgba(134,240,212,.14)"/>
+                </linearGradient>
+              </defs>
+
+              <path d="M95,185
+                       C70,140 85,95 130,80
+                       C150,35 215,35 240,70
+                       C280,45 340,55 355,95
+                       C400,95 430,130 410,175
+                       C445,210 415,260 365,255
+                       C340,295 270,300 245,270
+                       C210,305 140,300 125,260
+                       C80,255 55,215 95,185 Z"
+                    fill="url(#brainGrad)"
+                    stroke="rgba(255,255,255,.18)"
+                    stroke-width="2"
+              />
+
+              <!-- Hotspots (transparent shapes on top) -->
+              <!-- Auditory cortex (temporal lobe-ish) -->
+              <path class="hotspot" id="hs-auditory"
+                    d="M185,175 C175,150 188,132 210,130
+                       C238,127 255,150 245,175
+                       C238,198 206,202 185,175 Z"
+                    fill="rgba(122,167,255,.35)"
+                    stroke="rgba(122,167,255,.55)" stroke-width="2" />
+
+              <!-- Motor cortex (frontal-ish) -->
+              <path class="hotspot" id="hs-motor"
+                    d="M250,115 C245,95 260,80 282,78
+                       C312,75 330,98 322,120
+                       C315,140 275,145 250,115 Z"
+                    fill="rgba(134,240,212,.30)"
+                    stroke="rgba(134,240,212,.50)" stroke-width="2" />
+
+              <!-- Limbic/reward (center-ish) -->
+              <path class="hotspot" id="hs-limbic"
+                    d="M265,190 C255,170 268,155 290,153
+                       C315,152 330,175 320,195
+                       C312,213 278,216 265,190 Z"
+                    fill="rgba(255,107,138,.26)"
+                    stroke="rgba(255,107,138,.46)" stroke-width="2" />
+
+              <!-- Language (left-ish) -->
+              <path class="hotspot" id="hs-language"
+                    d="M145,135 C135,115 150,98 172,96
+                       C198,94 212,118 205,138
+                       C198,156 162,160 145,135 Z"
+                    fill="rgba(122,167,255,.24)"
+                    stroke="rgba(122,167,255,.46)" stroke-width="2" />
+
+              <!-- Memory (hippocampus-ish) -->
+              <path class="hotspot" id="hs-memory"
+                    d="M200,235 C190,215 205,198 228,196
+                       C255,194 272,216 262,238
+                       C252,258 218,260 200,235 Z"
+                    fill="rgba(134,240,212,.22)"
+                    stroke="rgba(134,240,212,.44)" stroke-width="2" />
+
+              <!-- Labels -->
+              <g fill="rgba(232,236,255,.78)" font-size="12" font-weight="650">
+                <text x="178" y="124">language</text>
+                <text x="178" y="215">auditory</text>
+                <text x="272" y="70">motor</text>
+                <text x="328" y="213">emotion</text>
+                <text x="200" y="290">memory</text>
+              </g>
+            </svg>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- CHAPTER 1: Sound -->
+    <section class="section" id="chapter-sound" data-chapter="sound">
+      <div class="sectionInner">
+        <div>
+          <div class="badgeRow">
+            <span class="badge">Chapter 1 • Morning</span>
+            <span class="badge alt">👂 Auditory Cortex</span>
+          </div>
+          <h4>The first note of the day</h4>
+          <p class="story">
+            I used to think a song enters me the same way sunlight hits a room — all at once, everywhere.
+            But hearing is more like a relay race: vibration becomes motion, motion becomes electricity, and electricity becomes meaning.
+            One small melody turns into a map inside the auditory cortex.
+          </p>
+
+          <div class="callout">
+            Try this: play a pure tone vs. a musical chord. Your ears hear both — but your brain *labels* them differently.
+          </div>
+
+          <div class="miniGrid">
+            <div class="card">
+              <h5>Audio demo (built-in)</h5>
+              <div class="muted">These tones are generated in your browser. Click to listen.</div>
+              <div class="audioRow">
+                <button class="toneBtn" data-tone="440">Play 440 Hz (A)</button>
+                <button class="toneBtn" data-tone="523.25">Play 523 Hz (C)</button>
+                <button class="toneBtn" data-chord="Cmaj">Play C Major</button>
+                <button class="toneBtn stop" id="stopTone">Stop</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h5>Video (click to open)</h5>
+              <div class="muted">How hearing works (short animation)</div>
+              <div class="row" style="margin-top:10px">
+                <button class="btn secondary openVideo" data-yt="PeTriGTENoc">Open video</button>
+                <a href="https://www.youtube.com/watch?v=PeTriGTENoc" target="_blank" rel="noreferrer">Open in new tab</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside>
+          <div class="card">
+            <h5>Hover explanation</h5>
+            <p class="muted">
+              The auditory cortex helps decode pitch, timbre, and patterns — like turning raw sound into “that’s a violin,”
+              or “that’s my song.”
+            </p>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <h5>Study link</h5>
+            <p class="muted">
+              Zatorre et al. (2002) on auditory cortex in music/speech.
+            </p>
+            <a href="https://doi.org/10.1016/S0896-6273(02)00746-5" target="_blank" rel="noreferrer">
+              doi:10.1016/S0896-6273(02)00746-5
+            </a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- CHAPTER 2: Rhythm -->
+    <section class="section" id="chapter-rhythm" data-chapter="rhythm">
+      <div class="sectionInner">
+        <div>
+          <div class="badgeRow">
+            <span class="badge">Chapter 2 • Midday</span>
+            <span class="badge alt">🥁 Motor Cortex</span>
+          </div>
+          <h4>The beat that moves your body before you decide</h4>
+          <p class="story">
+            Somewhere between classes, I put on a playlist “for focus” and suddenly my foot is tapping like it has its own opinion.
+            That’s the twist: rhythm isn’t just heard — it’s *predicted*. Motor regions help forecast when the next beat will land,
+            like your brain is rehearsing time.
+          </p>
+
+          <div class="callout">
+            If you feel “groove,” it’s often because your brain is balancing prediction and surprise — tight enough to follow,
+            messy enough to be interesting.
+          </div>
+
+          <div class="miniGrid">
+            <div class="card">
+              <h5>Mini experiment</h5>
+              <div class="muted">Tap along… then try to stop tapping while the beat continues.</div>
+              <div class="audioRow">
+                <button class="toneBtn" id="metronomeOn">Start metronome</button>
+                <button class="toneBtn stop" id="metronomeOff">Stop metronome</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h5>Video (click to open)</h5>
+              <div class="muted">Neuroscience of groove / rhythm & movement</div>
+              <div class="row" style="margin-top:10px">
+                <button class="btn secondary openVideo" data-yt="I2z4dQW2w2Q">Open video</button>
+                <a href="https://www.youtube.com/watch?v=I2z4dQW2w2Q" target="_blank" rel="noreferrer">Open in new tab</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside>
+          <div class="card">
+            <h5>Hover explanation</h5>
+            <p class="muted">
+              Motor areas activate even when you’re only listening. That’s one reason rhythm can feel “physical.”
+            </p>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <h5>Study link</h5>
+            <p class="muted">
+              Chen, Penhune & Zatorre (2008): rhythmic listening recruits motor regions.
+            </p>
+            <a href="https://doi.org/10.1016/j.cub.2008.08.012" target="_blank" rel="noreferrer">
+              doi:10.1016/j.cub.2008.08.012
+            </a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- CHAPTER 3: Emotion -->
+    <section class="section" id="chapter-emotion" data-chapter="emotion">
+      <div class="sectionInner">
+        <div>
+          <div class="badgeRow">
+            <span class="badge">Chapter 3 • Afternoon</span>
+            <span class="badge alt">❤️ Limbic / Reward</span>
+          </div>
+          <h4>When a chord feels like a memory you didn’t know you had</h4>
+          <p class="story">
+            There’s a moment when a song turns the air into something thicker. You can’t quite explain it —
+            you just feel your chest tighten, or your skin get goosebumps. That’s not “magic,” exactly.
+            It’s a reward system reacting to pattern, expectation, and meaning.
+          </p>
+
+          <div class="callout">
+            Try this: major vs. minor. Same notes, different emotional gravitational pull.
+          </div>
+
+          <div class="miniGrid">
+            <div class="card">
+              <h5>Audio demo</h5>
+              <div class="muted">These are simple chord snippets generated in-browser (quick + clean).</div>
+              <div class="audioRow">
+                <button class="toneBtn" data-chord="Amaj">Play A Major</button>
+                <button class="toneBtn" data-chord="Amin">Play A Minor</button>
+                <button class="toneBtn stop" id="stopChord">Stop</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h5>Video (click to open)</h5>
+              <div class="muted">Why music can give you “chills”</div>
+              <div class="row" style="margin-top:10px">
+                <button class="btn secondary openVideo" data-yt="Rj4pF0p9n7A">Open video</button>
+                <a href="https://www.youtube.com/watch?v=Rj4pF0p9n7A" target="_blank" rel="noreferrer">Open in new tab</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside>
+          <div class="card">
+            <h5>Hover explanation</h5>
+            <p class="muted">
+              Reward circuits respond when music builds tension and then resolves it — like your brain celebrating a successful prediction.
+            </p>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <h5>Study link</h5>
+            <p class="muted">Blood & Zatorre (2001): pleasure from music correlates with reward circuitry activity.</p>
+            <a href="https://doi.org/10.1073/pnas.191355898" target="_blank" rel="noreferrer">
+              doi:10.1073/pnas.191355898
+            </a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- CHAPTER 4: Language -->
+    <section class="section" id="chapter-language" data-chapter="language">
+      <div class="sectionInner">
+        <div>
+          <div class="badgeRow">
+            <span class="badge">Chapter 4 • Evening</span>
+            <span class="badge alt">🗣️ Music & Language</span>
+          </div>
+          <h4>When lyrics become structure</h4>
+          <p class="story">
+            At some point, the day turns into words: notes in a practice room, conversations in hallways, a chorus stuck in my head.
+            Music and language aren’t identical — but they rhyme neurologically. Both rely on timing, expectation, and syntax-like structure.
+          </p>
+
+          <div class="callout">
+            Mini prompt: what’s easier to remember — a sentence you speak, or a sentence you sing?
+          </div>
+
+          <div class="miniGrid">
+            <div class="card">
+              <h5>Quick interaction</h5>
+              <div class="muted">Type one lyric line (no need to include real lyrics—make up your own).</div>
+              <input id="lyricInput" placeholder="Type a short made-up line…" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,.06);color:var(--text);outline:none;margin-top:10px" />
+              <div class="row" style="margin-top:10px">
+                <button class="btn secondary" id="speakLine">Speak it</button>
+                <button class="btn secondary" id="singLine">“Sing” it (pitchy)</button>
+              </div>
+              <p class="muted" style="margin-top:10px" id="langNote"></p>
+            </div>
+
+            <div class="card">
+              <h5>Video (click to open)</h5>
+              <div class="muted">Music–language overlap / syntax</div>
+              <div class="row" style="margin-top:10px">
+                <button class="btn secondary openVideo" data-yt="ZgKqj1l3ZcE">Open video</button>
+                <a href="https://www.youtube.com/watch?v=ZgKqj1l3ZcE" target="_blank" rel="noreferrer">Open in new tab</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside>
+          <div class="card">
+            <h5>Hover explanation</h5>
+            <p class="muted">
+              Some researchers argue music and language share “syntax” resources — the brain’s machinery for building structured sequences.
+            </p>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <h5>Study link</h5>
+            <p class="muted">Patel (2003): language, music, syntax, and the brain.</p>
+            <a href="https://doi.org/10.1038/nn1082" target="_blank" rel="noreferrer">
+              doi:10.1038/nn1082
+            </a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- CHAPTER 5: Memory -->
+    <section class="section" id="chapter-memory" data-chapter="memory">
+      <div class="sectionInner">
+        <div>
+          <div class="badgeRow">
+            <span class="badge">Chapter 5 • Night</span>
+            <span class="badge alt">🧠 Memory</span>
+          </div>
+          <h4>The song that opens a door</h4>
+          <p class="story">
+            Late at night, a single intro can send me somewhere else: a car ride, a childhood room, a specific version of myself.
+            Music-evoked autobiographical memory feels instant because it’s not just recalling facts — it’s reconstructing a scene:
+            emotion, time, and identity.
+          </p>
+
+          <div class="callout">
+            Try it: type a “memory song” (just the title). Notice what returns first — images, emotion, or words?
+          </div>
+
+          <div class="miniGrid">
+            <div class="card">
+              <h5>Memory prompt</h5>
+              <input id="memorySong" placeholder="A song that brings you back…" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,.06);color:var(--text);outline:none;margin-top:6px" />
+              <button class="btn secondary" id="saveMemory" style="margin-top:10px">Capture reflection</button>
+              <p class="muted" style="margin-top:10px" id="memoryOut"></p>
+            </div>
+
+            <div class="card">
+              <h5>Video (click to open)</h5>
+              <div class="muted">Music & memory (patients & identity)</div>
+              <div class="row" style="margin-top:10px">
+                <button class="btn secondary openVideo" data-yt="fyZQf0p73QM">Open video</button>
+                <a href="https://www.youtube.com/watch?v=fyZQf0p73QM" target="_blank" rel="noreferrer">Open in new tab</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside>
+          <div class="card">
+            <h5>Hover explanation</h5>
+            <p class="muted">
+              Music can cue autobiographical memory by linking emotion + context + timing — a “multi-key” that unlocks scenes.
+            </p>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <h5>Study link</h5>
+            <p class="muted">Janata (2009): music-evoked autobiographical memories and the brain.</p>
+            <a href="https://doi.org/10.1093/cercor/bhp008" target="_blank" rel="noreferrer">
+              doi:10.1093/cercor/bhp008
+            </a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Works Cited -->
+    <section class="section" id="worksCited">
+      <div class="sectionInner" style="grid-template-columns:1fr">
+        <div>
+          <div class="badgeRow">
+            <span class="badge">Appendix</span>
+            <span class="badge alt">📚 Studies & References</span>
+          </div>
+          <h4>Works cited (starter set)</h4>
+          <p class="muted">These are strong “anchor” citations to build your class bibliography around.</p>
+
+          <div class="miniGrid">
+            <div class="card">
+              <h5>Auditory / Sound</h5>
+              <ul class="muted">
+                <li>Zatorre et al. (2002) <a target="_blank" rel="noreferrer" href="https://doi.org/10.1016/S0896-6273(02)00746-5">doi:10.1016/S0896-6273(02)00746-5</a></li>
+              </ul>
+            </div>
+            <div class="card">
+              <h5>Rhythm / Motor</h5>
+              <ul class="muted">
+                <li>Chen, Penhune & Zatorre (2008) <a target="_blank" rel="noreferrer" href="https://doi.org/10.1016/j.cub.2008.08.012">doi:10.1016/j.cub.2008.08.012</a></li>
+              </ul>
+            </div>
+            <div class="card">
+              <h5>Emotion / Reward</h5>
+              <ul class="muted">
+                <li>Blood & Zatorre (2001) <a target="_blank" rel="noreferrer" href="https://doi.org/10.1073/pnas.191355898">doi:10.1073/pnas.191355898</a></li>
+              </ul>
+            </div>
+            <div class="card">
+              <h5>Music & Language</h5>
+              <ul class="muted">
+                <li>Patel (2003) <a target="_blank" rel="noreferrer" href="https://doi.org/10.1038/nn1082">doi:10.1038/nn1082</a></li>
+              </ul>
+            </div>
+            <div class="card">
+              <h5>Memory</h5>
+              <ul class="muted">
+                <li>Janata (2009) <a target="_blank" rel="noreferrer" href="https://doi.org/10.1093/cercor/bhp008">doi:10.1093/cercor/bhp008</a></li>
+              </ul>
+            </div>
+            <div class="card">
+              <h5>Extra “interactive” sources</h5>
+              <ul class="muted">
+                <li>Tone generator (pure tones): <a target="_blank" rel="noreferrer" href="https://www.szynalski.com/tone-generator/">szynalski.com/tone-generator</a></li>
+                <li>MusicTheory practice tools: <a target="_blank" rel="noreferrer" href="https://www.musictheory.net/">musictheory.net</a></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="callout" style="margin-top:14px">
+            Teacher-impressing move: add a tiny “Why this study matters” sentence under each citation (1 line each).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="footGrid">
+        <div>
+          <strong>Make it yours.</strong>
+          <div class="muted" style="margin-top:6px">
+            Replace the story text with your own voice (car rides, piano practice, swim meets, late-night studying).
+            Keep the structure: story → brain region → demo → citation.
+          </div>
+        </div>
+        <div class="muted">
+          Built as a single HTML file (no setup). Works offline for the audio demos.
+          Videos open in a modal (and in new tabs).
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Video Modal -->
+  <div class="modalBack" id="modalBack" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Video player">
+      <div class="modalHeader">
+        <div>
+          <h3 id="modalTitle">Video</h3>
+          <div class="muted" id="modalSub">YouTube embed</div>
+        </div>
+        <button class="close" id="closeModal">Close ✕</button>
+      </div>
+      <div class="modalBody">
+        <iframe id="ytFrame" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /********************
+     * Smooth navigation
+     ********************/
+    const startBtn = document.getElementById('startJourney');
+    const randomBtn = document.getElementById('randomChapter');
+    startBtn.addEventListener('click', () => document.getElementById('chapter-sound').scrollIntoView({behavior:'smooth'}));
+    randomBtn.addEventListener('click', () => {
+      const chapters = ['chapter-sound','chapter-rhythm','chapter-emotion','chapter-language','chapter-memory'];
+      const pick = chapters[Math.floor(Math.random()*chapters.length)];
+      document.getElementById(pick).scrollIntoView({behavior:'smooth'});
+    });
+
+    /********************
+     * Brain tooltip + jump
+     ********************/
+    const tip = document.getElementById('tip');
+    const tipTitle = document.getElementById('tipTitle');
+    const tipText = document.getElementById('tipText');
+    const brainWrap = document.getElementById('brainWrap');
+
+    const hotspotData = {
+      'hs-auditory': {
+        title: 'Auditory cortex (sound)',
+        text: 'Turns vibration into pitch, timbre, and patterns — the “what am I hearing?” engine.',
+        jump: 'chapter-sound'
+      },
+      'hs-motor': {
+        title: 'Motor systems (rhythm)',
+        text: 'Predicts the next beat and links sound to movement — even when you sit still.',
+        jump: 'chapter-rhythm'
+      },
+      'hs-limbic': {
+        title: 'Reward / emotion',
+        text: 'Responds to tension, release, and meaning — why a song can feel like a wave.',
+        jump: 'chapter-emotion'
+      },
+      'hs-language': {
+        title: 'Music & language networks',
+        text: 'Sequence-building, timing, and structure — where lyrics and syntax start to overlap.',
+        jump: 'chapter-language'
+      },
+      'hs-memory': {
+        title: 'Memory systems',
+        text: 'Music cues autobiographical scenes — not just facts, but places and feelings.',
+        jump: 'chapter-memory'
+      },
+    };
+
+    function showTip(e, id){
+      const d = hotspotData[id];
+      if(!d) return;
+      tipTitle.textContent = d.title;
+      tipText.textContent = d.text;
+      tip.style.opacity = 1;
+      moveTip(e);
+    }
+    function moveTip(e){
+      const rect = brainWrap.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      tip.style.left = x + 'px';
+      tip.style.top = y + 'px';
+    }
+    function hideTip(){ tip.style.opacity = 0; }
+
+    document.querySelectorAll('.hotspot').forEach(el => {
+      el.addEventListener('mousemove', (e) => { showTip(e, el.id); });
+      el.addEventListener('mouseenter', (e) => { showTip(e, el.id); });
+      el.addEventListener('mouseleave', () => hideTip());
+      el.addEventListener('click', () => {
+        const d = hotspotData[el.id];
+        document.querySelectorAll('.hotspot').forEach(h => h.classList.remove('active'));
+        el.classList.add('active');
+        document.getElementById(d.jump).scrollIntoView({behavior:'smooth'});
+      });
+    });
+    brainWrap.addEventListener('mousemove', (e) => { if(tip.style.opacity === '1') moveTip(e); });
+
+    /********************
+     * Video modal
+     ********************/
+    const modalBack = document.getElementById('modalBack');
+    const ytFrame = document.getElementById('ytFrame');
+    const closeModal = document.getElementById('closeModal');
+    const modalTitle = document.getElementById('modalTitle');
+
+    function openVideo(ytId, title){
+      modalTitle.textContent = title || 'Video';
+      ytFrame.src = `https://www.youtube.com/embed/${ytId}?rel=0&modestbranding=1`;
+      modalBack.style.display = 'flex';
+      modalBack.setAttribute('aria-hidden','false');
+    }
+    function shutVideo(){
+      ytFrame.src = '';
+      modalBack.style.display = 'none';
+      modalBack.setAttribute('aria-hidden','true');
+    }
+    document.querySelectorAll('.openVideo').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const yt = btn.dataset.yt;
+        const title = btn.closest('.card')?.querySelector('h5')?.textContent || 'Video';
+        openVideo(yt, title);
+      });
+    });
+    closeModal.addEventListener('click', shutVideo);
+    modalBack.addEventListener('click', (e) => { if(e.target === modalBack) shutVideo(); });
+    window.addEventListener('keydown', (e) => { if(e.key === 'Escape') shutVideo(); });
+
+    /********************
+     * Audio engine: tones + simple chords + metronome
+     ********************/
+    let audioCtx = null;
+    let currentNodes = [];
+    let metroTimer = null;
+
+    function ensureAudio(){
+      if(!audioCtx){
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if(audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function stopAll(){
+      currentNodes.forEach(n => { try { n.stop?.(); } catch(_){} try { n.disconnect?.(); } catch(_){} });
+      currentNodes = [];
+    }
+
+    function playTone(freq, seconds=1.4){
+      ensureAudio();
+      stopAll();
+
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.value = freq;
+      g.gain.value = 0.0001;
+
+      o.connect(g);
+      g.connect(audioCtx.destination);
+
+      const now = audioCtx.currentTime;
+      g.gain.exponentialRampToValueAtTime(0.18, now + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + seconds);
+
+      o.start(now);
+      o.stop(now + seconds + 0.05);
+
+      currentNodes.push(o, g);
+    }
+
+    function playChord(type){
+      ensureAudio();
+      stopAll();
+
+      // Equal-temperament frequencies (approx) for simple demos:
+      // A4=440. C4=261.63
+      let freqs = [];
+      if(type === 'Cmaj') freqs = [261.63, 329.63, 392.00]; // C E G
+      if(type === 'Amaj') freqs = [440.00, 554.37, 659.25]; // A C# E
+      if(type === 'Amin') freqs = [440.00, 523.25, 659.25]; // A C E
+
+      const now = audioCtx.currentTime;
+      const master = audioCtx.createGain();
+      master.gain.value = 0.0001;
+      master.connect(audioCtx.destination);
+
+      // Soft pad-like chord using sine + slight detune for warmth
+      freqs.forEach((f, i) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'sine';
+        o.frequency.value = f;
+        o.detune.value = (i - 1) * 6; // tiny detune spread
+        g.gain.value = 0.0001;
+
+        o.connect(g);
+        g.connect(master);
+
+        o.start(now);
+        o.stop(now + 2.1);
+
+        currentNodes.push(o, g);
+      });
+
+      master.gain.exponentialRampToValueAtTime(0.22, now + 0.06);
+      master.gain.exponentialRampToValueAtTime(0.0001, now + 2.0);
+      currentNodes.push(master);
+    }
+
+    // Buttons: tones
+    document.querySelectorAll('[data-tone]').forEach(btn => {
+      btn.addEventListener('click', () => playTone(Number(btn.dataset.tone)));
+    });
+    document.querySelectorAll('[data-chord]').forEach(btn => {
+      btn.addEventListener('click', () => playChord(btn.dataset.chord));
+    });
+    document.getElementById('stopTone').addEventListener('click', () => stopAll());
+    document.getElementById('stopChord').addEventListener('click', () => stopAll());
+
+    // Metronome (simple click)
+    function startMetronome(bpm=96){
+      ensureAudio();
+      stopAll();
+      if(metroTimer) clearInterval(metroTimer);
+
+      const intervalMs = 60000 / bpm;
+      metroTimer = setInterval(() => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'square';
+        o.frequency.value = 900;
+        g.gain.value = 0.0001;
+        o.connect(g); g.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+        g.gain.exponentialRampToValueAtTime(0.10, now + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+        o.start(now);
+        o.stop(now + 0.08);
+      }, intervalMs);
+    }
+    function stopMetronome(){
+      if(metroTimer) clearInterval(metroTimer);
+      metroTimer = null;
+    }
+    document.getElementById('metronomeOn').addEventListener('click', () => startMetronome(96));
+    document.getElementById('metronomeOff').addEventListener('click', () => stopMetronome());
+
+    /********************
+     * Ambient toggle (gentle pad)
+     ********************/
+    const ambientBtn = document.getElementById('toggleAmbient');
+    let ambientOn = false;
+    let ambientNodes = [];
+
+    function startAmbient(){
+      ensureAudio();
+      // simple two-oscillator pad
+      const o1 = audioCtx.createOscillator();
+      const o2 = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o1.type = 'sine'; o2.type = 'sine';
+      o1.frequency.value = 220; // A3
+      o2.frequency.value = 277.18; // C#4-ish (for a floaty feel)
+      o2.detune.value = -7;
+
+      g.gain.value = 0.0001;
+      o1.connect(g); o2.connect(g);
+      g.connect(audioCtx.destination);
+
+      const now = audioCtx.currentTime;
+      g.gain.exponentialRampToValueAtTime(0.045, now + 0.25);
+
+      o1.start(now); o2.start(now);
+      ambientNodes = [o1,o2,g];
+    }
+    function stopAmbient(){
+      const now = audioCtx?.currentTime || 0;
+      ambientNodes.forEach(n => {
+        try{
+          if(n.gain) n.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+        }catch(_){}
+      });
+      setTimeout(() => {
+        ambientNodes.forEach(n => { try{ n.stop?.(); }catch(_){} try{ n.disconnect?.(); }catch(_){} });
+        ambientNodes = [];
+      }, 240);
+    }
+
+    ambientBtn.addEventListener('click', () => {
+      ambientOn = !ambientOn;
+      ambientBtn.setAttribute('aria-pressed', String(ambientOn));
+      if(ambientOn) startAmbient(); else stopAmbient();
+    });
+
+    /********************
+     * Language interaction (speech + “sing”)
+     ********************/
+    const lyricInput = document.getElementById('lyricInput');
+    const speakLine = document.getElementById('speakLine');
+    const singLine  = document.getElementById('singLine');
+    const langNote  = document.getElementById('langNote');
+
+    function speak(text){
+      if(!('speechSynthesis' in window)){
+        langNote.textContent = "Your browser doesn't support speech synthesis.";
+        return;
+      }
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 1.0;
+      u.pitch = 1.0;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    }
+    speakLine.addEventListener('click', () => {
+      const t = (lyricInput.value || '').trim();
+      if(!t){ langNote.textContent = "Type a line first (made-up is perfect)."; return; }
+      langNote.textContent = "Notice: speech is continuous, but your brain still segments it into structure.";
+      speak(t);
+    });
+
+    // “Sing” = play a few notes while showing the text
+    singLine.addEventListener('click', () => {
+      const t = (lyricInput.value || '').trim();
+      if(!t){ langNote.textContent = "Type a line first (made-up is perfect)."; return; }
+      langNote.textContent = "Notice: adding pitch + rhythm can make the line feel more ‘sticky’ in memory.";
+      // simple 5-note motif
+      ensureAudio();
+      stopAll();
+      const freqs = [392, 440, 494, 440, 392]; // G A B A G
+      const now = audioCtx.currentTime;
+      let t0 = now;
+      freqs.forEach((f, i) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'sine';
+        o.frequency.value = f;
+        g.gain.value = 0.0001;
+        o.connect(g); g.connect(audioCtx.destination);
+        g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.28);
+        o.start(t0);
+        o.stop(t0 + 0.30);
+        t0 += 0.32;
+        currentNodes.push(o,g);
+      });
+    });
+
+    /********************
+     * Memory capture (local + reflective output)
+     ********************/
+    const memorySong = document.getElementById('memorySong');
+    const saveMemory = document.getElementById('saveMemory');
+    const memoryOut = document.getElementById('memoryOut');
+
+    saveMemory.addEventListener('click', () => {
+      const s = (memorySong.value || '').trim();
+      if(!s){
+        memoryOut.textContent = "Write a title first — even one word is enough.";
+        return;
+      }
+      const prompt = `When you think of “${s},” what appears first: an image, an emotion, or words?`;
+      memoryOut.innerHTML = `<strong>${prompt}</strong><br><span class="muted">Tip: add one sentence to your project write-up about what came first for you.</span>`;
+      try{
+        localStorage.setItem('mus410_memory_song', s);
+      }catch(_){}
+    });
+
+    // Restore memory song if present
+    try{
+      const saved = localStorage.getItem('mus410_memory_song');
+      if(saved) memorySong.value = saved;
+    }catch(_){}
+
+    /********************
+     * Guide button
+     ********************/
+    const guideBtn = document.getElementById('openGuide');
+    guideBtn.addEventListener('click', () => {
+      const msg =
+        "How to use this site:\n\n" +
+        "1) Hover the brain regions for quick explanations.\n" +
+        "2) Click a region to jump to its chapter.\n" +
+        "3) In each chapter, do the mini demo (audio/metronome/speech).\n" +
+        "4) Open the video link, then read the 1-sentence takeaway.\n" +
+        "5) Use the citation link as evidence for your narrative.\n\n" +
+        "Teacher-impressing upgrade: add ONE line after each video: “What I noticed in myself…”";
+      alert(msg);
+    });
+  </script>
+</body>
+</html>
